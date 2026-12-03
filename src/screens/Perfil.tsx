@@ -106,18 +106,6 @@ function ChevronIcon({ size = 12, color = colors.chevron }: { size?: number; col
 }
 
 const rowIcons = {
-  notificacoes: (color: string) => (
-    <Icon size={16} color={color}>
-      <Path d="M10.268 21a2 2 0 0 0 3.464 0" />
-      <Path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
-    </Icon>
-  ),
-  busca: (color: string) => (
-    <Icon size={16} color={color}>
-      <Circle cx={11} cy={11} r={8} />
-      <Path d="m21 21-4.34-4.34" />
-    </Icon>
-  ),
   forum: (color: string) => (
     <Icon size={16} color={color}>
       <Path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5a8.4 8.4 0 0 1-.99-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z" />
@@ -564,14 +552,6 @@ export default function Perfil() {
 
           <View style={styles.content}>
             <CardFavoritos />
-
-            <Secao
-              titulo="Preferências"
-              itens={[
-                { label: 'Notificações', icon: 'notificacoes' },
-                { label: 'Preferências de busca', icon: 'busca' },
-              ]}
-            />
 
             <Secao
               titulo="Comunicação"
