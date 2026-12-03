@@ -9,34 +9,55 @@ import { obterVersaoApp } from '../lib/versao';
 import { colors } from '../theme/colors';
 import { fonts } from '../theme/fonts';
 
-const equipe = [
+const equipeDesenvolvedores = [
   { nome: 'Thiago Fernandes Carvalho de Souza', github: 'TagFernandes' },
   { nome: 'Lucas Saad Rodrigues', github: 'lucassaad' },
   { nome: 'Vitor Alencar Ribeiro', github: 'Vito061' },
 ] as const;
 
-function Integrante({ nome, github }: (typeof equipe)[number]) {
+const equipeDesigners = [
+  { nome: 'Fernanda de Souza Gomes', rede: 'LinkedIn', url: 'https://www.linkedin.com/in/fernandagomeszx/' },
+  { nome: 'Júlia Galvão Veiga Barros', rede: 'LinkedIn', url: 'https://www.linkedin.com/in/juliagalvaovb/' },
+  { nome: 'Len Matos Nogueira', rede: 'Instagram', url: 'https://www.instagram.com/len_noyer' },
+] as const;
+
+type IntegranteProps = {
+  nome: string;
+  github?: string;
+  rede?: 'LinkedIn' | 'Instagram';
+  url?: string;
+};
+
+function Integrante({ nome, github, rede, url }: IntegranteProps) {
   const [erro, setErro] = useState(false);
   const [foco, setFoco] = useState(false);
   const [hover, setHover] = useState(false);
 
-  async function abrirGitHub() {
+  async function abrirPerfil() {
     setErro(false);
     try {
-      await Linking.openURL(`https://github.com/${github}`);
+      const destino = github ? `https://github.com/${github}` : url;
+      if (destino) await Linking.openURL(destino);
     } catch {
       setErro(true);
     }
   }
+
+  const identificador = github ? `@${github}` : rede;
+  const rota = rede === 'LinkedIn'
+    ? 'logo-linkedin'
+    : rede === 'Instagram'
+      ? 'logo-instagram'
+      : 'logo-github';
 
   return (
     <View style={styles.integrante}>
       <Text style={styles.nome}>{nome}</Text>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`Abrir GitHub de ${nome}, @${github}`}
+        accessibilityLabel={`Abrir perfil de ${nome}${identificador ? `, ${identificador}` : ''}`}
         accessibilityHint="Abre um link externo."
-        onPress={abrirGitHub}
+        onPress={abrirPerfil}
         onFocus={() => setFoco(true)}
         onBlur={() => setFoco(false)}
         onHoverIn={() => setHover(true)}
@@ -47,13 +68,13 @@ function Integrante({ nome, github }: (typeof equipe)[number]) {
           foco && styles.foco,
         ]}
       >
-        <Ionicons name="logo-github" size={20} color={colors.maroon} />
-        <Text style={styles.githubTexto}>@{github}</Text>
+        <Ionicons name={rota} size={20} color={colors.maroon} />
+        <Text style={styles.githubTexto}>{identificador}</Text>
         <Ionicons name="open-outline" size={16} color={colors.maroon} />
       </Pressable>
       {erro ? (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.erro}>
-          Não foi possível abrir o GitHub. Tente novamente.
+          Não foi possível abrir o perfil. Tente novamente.
         </Text>
       ) : null}
     </View>
@@ -104,16 +125,35 @@ export default function Sobre() {
           </Text>
         </View>
 
-        <View style={styles.equipe}>
-          <View style={styles.tituloEquipe}>
-            <View style={styles.marcaEquipe} />
-            <Text accessibilityRole="header" style={styles.subtitulo}>Equipe mapeei</Text>
+        <View style={styles.equipes}>
+          <View style={styles.equipe}>
+            <View style={styles.tituloEquipe}>
+              <View style={styles.marcaEquipe} />
+              <Text accessibilityRole="header" style={styles.subtitulo}>Equipe de desenvolvedores</Text>
+            </View>
+            <Text style={styles.apoio}>
+              Conheça quem desenvolveu o projeto e acompanhe nosso trabalho no GitHub.
+            </Text>
+            <View style={styles.lista}>
+              {equipeDesenvolvedores.map((integrante) => (
+                <Integrante key={integrante.github} {...integrante} />
+              ))}
+            </View>
           </View>
-          <Text style={styles.apoio}>
-            Conheça quem desenvolveu o projeto e acompanhe nosso trabalho no GitHub.
-          </Text>
-          <View style={styles.lista}>
-            {equipe.map((integrante) => <Integrante key={integrante.github} {...integrante} />)}
+
+          <View style={styles.equipe}>
+            <View style={styles.tituloEquipe}>
+              <View style={[styles.marcaEquipe, styles.marcaDesigners]} />
+              <Text accessibilityRole="header" style={styles.subtitulo}>Equipe de designers</Text>
+            </View>
+            <Text style={styles.apoio}>
+              Conheça quem participou da identidade visual e da experiência do projeto.
+            </Text>
+            <View style={styles.lista}>
+              {equipeDesigners.map((integrante) => (
+                <Integrante key={integrante.nome} {...integrante} />
+              ))}
+            </View>
           </View>
         </View>
 
@@ -153,9 +193,11 @@ const styles = StyleSheet.create({
   apresentacao: { marginBottom: 32 },
   logo: { width: 112, height: 64, alignSelf: 'center', marginBottom: 16 },
   descricao: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.textSecondary },
+  equipes: { gap: 32 },
   equipe: { gap: 12 },
   tituloEquipe: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   marcaEquipe: { width: 4, height: 24, borderRadius: 2, backgroundColor: colors.pink },
+  marcaDesigners: { backgroundColor: colors.maroon },
   subtitulo: { flex: 1, fontFamily: fonts.bold, fontSize: 24, color: colors.maroon },
   apoio: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.textSecondary },
   lista: { gap: 12, marginTop: 4 },
